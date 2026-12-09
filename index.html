@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>逾期考核测算器 V2.1</title>
+<style>
+:root{--navy:#20364f;--red:#b32635;--muted:#65758b;--line:#e1e6ec;--bg:#f4f6f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:var(--navy)}main{max-width:850px;margin:auto;padding:20px 16px 36px}header{border-top:5px solid var(--red);padding:16px 0}h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}p{margin:6px 0}.muted,small{color:var(--muted);font-size:13px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:600}input,select{width:100%;font:inherit;padding:11px;border:1px solid #aeb9c7;border-radius:7px;background:white;color:var(--navy);margin-top:6px}button{font:inherit;border:1px solid var(--line);background:white;padding:8px 12px;border-radius:7px;color:var(--navy);cursor:pointer}button:hover,button:focus-visible{border-color:var(--red)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips button.active,.primary{background:var(--navy);color:white}.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:12px;background:var(--bg);border-radius:8px;min-width:0}.kpi b{display:block;font-size:clamp(19px,4vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.red{color:var(--red)}.detail{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:var(--navy);color:white}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}.error{color:var(--red);font-weight:600}.note{background:#f9f0f1;border-left:3px solid var(--red);padding:10px 12px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}summary{cursor:pointer;font-weight:600}svg{width:100%;height:auto;display:block}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.dot{display:inline-block;width:10px;height:10px;margin-right:4px;background:var(--red)}.blue{background:var(--navy)}@media(max-width:420px){main{padding:10px}.panel{padding:13px}.inputs{gap:8px}th,td{padding:8px 5px}h1{font-size:22px}}
+</style></head><body><main><header><h1>逾期考核测算器</h1><p class="muted">V2.1 · 新增应收试算 · 2026-12-09</p></header><div class="note">仅用于新方案内部模拟，非正式财务结算。历史应收沿用原制度；实际生效以集团授权为准。所有输入仅在本机浏览器计算，不上传、不保存。</div>
+<section class="panel"><h2>输入测算条件</h2><div class="inputs"><label>应收本金（万元）<input id="principal" type="number" inputmode="decimal" min="0" step="any" value="1000"></label><label>逾期天数<input id="days" type="number" inputmode="numeric" min="0" step="1" value="180"></label></div><div id="chips" class="chips"></div><p class="error" id="err" role="alert"></p><label style="margin-top:12px">回款状态<select id="paid"><option value="0">尚未回款</option><option value="1">当日全额回款</option></select></label></section>
+<section class="panel" id="results"><h2>测算结果（万元）</h2><div class="kpis"><div class="kpi"><small id="mainlabel">当前累计扣减</small><b class="red" id="mainresult"></b></div><div class="kpi"><small>全额回款可冲回</small><b id="refund"></b></div><div class="kpi"><small>全额回款后净扣减</small><b id="net"></b></div><div class="kpi"><small>继续逾期一天新增扣减</small><b id="next"></b></div></div><div class="detail"><span>真实资金占用成本（不冲回）</span><strong id="base"></strong></div><div class="detail"><span>累计管理惩罚（本金100%封顶）</span><strong id="pen"></strong></div><div class="detail"><span>未回款累计扣减</span><strong id="gross"></strong></div><p class="note" id="capnote"></p><div class="actions"><button class="primary" id="copy">复制测算结果</button><button onclick="window.print()">打印 / 保存 PDF</button></div><p class="muted" id="msg" aria-live="polite"></p></section>
+<section class="panel" id="comparison"><h2>不同账龄快速对比（万元）</h2><p class="muted">同一本金、无中途部分回款；每行均为独立情景。</p><div class="scroll"><table><thead><tr><th>逾期天数</th><th>未回款扣减</th><th>回款冲回</th><th>回款后净扣减</th></tr></thead><tbody id="rows"></tbody></table></div><div class="legend" style="margin-top:12px"><span><i class="dot"></i>未回款累计扣减</span><span><i class="dot blue"></i>全额回款后净扣减</span></div><svg id="curve" viewBox="0 0 360 205" role="img" aria-label="累计扣减与回款后净扣减曲线"></svg></section>
+<section class="panel"><details><summary>查看V2.1测算规则</summary><p class="muted">ACT/365单利，分段累进，不按最终账龄追溯重算。</p><div class="scroll"><table><thead><tr><th>逾期区间</th><th>资金成本</th><th>管理惩罚</th><th>合计年化</th></tr></thead><tbody><tr><td>1–30天</td><td>3.5%</td><td>6%</td><td>9.5%</td></tr><tr><td>31–90天</td><td>3.5%</td><td>24%</td><td>27.5%</td></tr><tr><td>91–180天</td><td>3.5%</td><td>24%</td><td>27.5%</td></tr><tr><td>181–360天</td><td>3.5%</td><td>30%</td><td>33.5%</td></tr><tr><td>361天以上</td><td>3.5%</td><td>36%</td><td>39.5%</td></tr></tbody></table></div><p>管理惩罚累计不超过对应本金的100%，实际回款冲回70%；真实资金占用成本不封顶、不冲回。管理惩罚于第1119天达到上限（按当前参数）。</p><p>本工具仅测算单笔本金持续未收、指定日全额收回的情景。部分回款应将对应本金按实际到账日期分批计算并合计；历史应收不适用。集团资金成本调整后需更新参数。</p></details></section><footer class="muted">内部测算工具 · 不输入客户名称、合同号或其他敏感信息。</footer></main>
+<script>
+'use strict';
+const calc=(p,d)=>{const rates=[[0,30,.06],[30,90,.24],[90,180,.24],[180,360,.30],[360,Infinity,.36]];const base=p*.035*d/365;const uncapped=p*rates.reduce((s,[lo,hi,r])=>s+Math.max(0,Math.min(d,hi)-lo)*r,0)/365;const pen=Math.min(p,uncapped),refund=pen*.7;return{base,pen,refund,gross:base+pen,net:base+pen-refund}};
+const el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+let last=null;
+const milestones=[30,60,90,180,181,360,720,1080,1119,1440,1800];
+for(const n of [30,90,180,360,720,1080,1119,1800]){
+  const b=document.createElement('button');b.textContent=n+'天';b.dataset.days=n;b.onclick=()=>{el('days').value=n;render()};el('chips').appendChild(b)
+}
+function render(){
+  const p=Number(el('principal').value),d=Number(el('days').value),paid=el('paid').value==='1';
+  if(!el('principal').value||!el('days').value||!Number.isFinite(p)||p<0||p>1e9||!Number.isSafeInteger(d)||d<0||d>100000){
+    el('err').textContent='请输入有效本金（0–10亿万元）及0–100000的整数天数。';el('results').hidden=el('comparison').hidden=true;last=null;return
+  }
+  el('err').textContent='';el('results').hidden=el('comparison').hidden=false;
+  const r=calc(p,d);last={p,d,paid,r};
+  el('mainlabel').textContent=paid?'回款后最终净扣减':'当前累计扣减';
+  el('mainresult').textContent=fmt(paid?r.net:r.gross);
+  for(const k of ['base','pen','refund','gross','net'])el(k).textContent=fmt(r[k]);
+  el('next').textContent=paid?'0.00':fmt(calc(p,d+1).gross-r.gross);
+  el('capnote').textContent=p===0?'本金为0，无扣减。':r.pen>=p?'管理惩罚已达到本金100%上限；此后仍按3.5%计收资金成本，总扣减可能超过本金。':'管理惩罚尚未封顶；真实资金占用成本持续发生。';
+  for(const b of el('chips').children)b.classList.toggle('active',Number(b.dataset.days)===d);
+  el('rows').innerHTML=[...new Set([...milestones,d])].sort((a,b)=>a-b).map(n=>{const a=calc(p,n);return '<tr'+(n===d?' style="font-weight:700;background:#f9f0f1"':'')+'><td>'+n+'天</td><td>'+fmt(a.gross)+'</td><td>'+fmt(a.refund)+'</td><td>'+fmt(a.net)+'</td></tr>'}).join('');
+  const maxD=Math.max(1800,d),maxY=Math.max(1,calc(p,maxD).gross),X=n=>45+302*n/maxD,Y=v=>166-145*v/maxY,points=[0,30,90,180,360,1118.888888888889,maxD].filter(n=>n<=maxD).sort((a,b)=>a-b);
+  let svg='';
+  for(let i=0;i<=4;i++){const v=maxY*i/4;svg+='<line x1="45" y1="'+Y(v)+'" x2="347" y2="'+Y(v)+'" stroke="#e1e6ec"/><text x="42" y="'+(Y(v)+3)+'" text-anchor="end" font-size="8" fill="#65758b">'+Math.round(v).toLocaleString('zh-CN')+'</text>'}
+  for(let i=0;i<=4;i++){const n=Math.round(maxD*i/4);svg+='<text x="'+X(n)+'" y="182" text-anchor="middle" font-size="9" fill="#65758b">'+n+'</text>'}
+  for(const [k,color]of [['gross','#b32635'],['net','#20364f']])svg+='<polyline points="'+points.map(n=>X(n)+','+Y(calc(p,n)[k])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>';
+  svg+='<line x1="'+X(1119)+'" x2="'+X(1119)+'" y1="20" y2="166" stroke="#8291a5" stroke-dasharray="3 3"/><text x="196" y="199" text-anchor="middle" font-size="9" fill="#65758b">逾期天数</text>';
+  el('curve').innerHTML=svg
+}
+for(const id of ['principal','days','paid'])el(id).addEventListener('input',render);
+el('copy').onclick=async()=>{
+  if(!last)return;const{p,d,paid,r}=last;
+  const s=['V2.1逾期考核试算（万元）','本金：'+fmt(p)+'；逾期：'+d+'天','状态：'+(paid?'当日全额回款':'尚未回款'),'资金成本：'+fmt(r.base),'管理惩罚：'+fmt(r.pen),'累计扣减：'+fmt(r.gross),'全额回款可冲回：'+fmt(r.refund),'全额回款后净扣减：'+fmt(r.net),'仅供新增应收内部模拟，非正式结算。'].join('\n');
+  try{await navigator.clipboard.writeText(s);el('msg').textContent='已复制'}catch(e){const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();el('msg').textContent=ok?'已复制':'浏览器禁止复制，请手动选择测算结果。'}
+};
+render();
+</script></body></html>
